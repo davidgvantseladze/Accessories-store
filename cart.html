@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Sakart.co</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="cart">
+
+  <main class="container">
+    <h1 class="page-title">Checkout</h1>
+
+    <div class="steps" id="steps">
+      <div class="bar" id="bar"></div>
+      <div class="step" data-step="cart"><i data-icon="cart"></i>Cart</div>
+      <div class="step" data-step="shipping"><i data-icon="pin"></i>Shipping</div>
+      <div class="step" data-step="payment"><i data-icon="card"></i>Payment</div>
+    </div>
+
+    <div class="checkout" id="checkout">
+      <!-- Order summary (always visible) -->
+      <section class="panel">
+        <h2>Order Summary</h2>
+        <div class="inner">
+          <div id="lines"></div>
+          <div class="totals">
+            <div><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+            <div><span>Shipping (<span id="ship-name"></span>)</span><span id="shipping">$0.00</span></div>
+            <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div>
+        <!-- Step 1: cart -->
+        <section id="step-cart">
+          <a href="#shipping" class="btn btn-red btn-block" id="to-shipping">Continue to Shipping</a>
+          <a href="index.html#products" class="btn btn-outline btn-block" style="margin-top:12px">Continue shopping</a>
+        </section>
+
+        <!-- Step 2: shipping -->
+        <form id="step-shipping" class="hidden">
+          <section class="panel">
+            <h2><span data-icon="truck"></span>Shipping Information</h2>
+            <div class="inner">
+              <label class="field"><span>Full Name</span><input name="name" required autocomplete="name"></label>
+              <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+              <label class="field"><span>Address</span><input name="address" required autocomplete="street-address"></label>
+              <div class="row2">
+                <label class="field"><span>City</span><input name="city" required autocomplete="address-level2"></label>
+                <label class="field"><span>State</span><input name="state" required autocomplete="address-level1"></label>
+              </div>
+              <div class="row2">
+                <label class="field"><span>ZIP Code</span><input name="zip" required pattern="[0-9]{5}(-[0-9]{4})?" autocomplete="postal-code"></label>
+                <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+              </div>
+            </div>
+          </section>
+          <button class="btn btn-red btn-block" style="margin-top:18px" type="submit">Continue to Payment</button>
+        </form>
+
+        <!-- Step 3: payment -->
+        <section id="step-payment" class="hidden">
+          <section class="panel">
+            <h2><span data-icon="card"></span>Payment</h2>
+            <div class="inner">
+              <p style="margin-top:12px" id="ship-to"></p>
+              <p style="margin-top:12px;color:var(--gray);font-size:14px">
+                Online payment is not connected yet. A payment provider such as Stripe, PayPal or Shopify
+                will be added here to take real card and Apple Pay payments.
+              </p>
+            </div>
+          </section>
+          <button class="btn btn-red btn-block" style="margin-top:18px" id="place">Place Order (demo)</button>
+          <button class="btn btn-outline btn-block" style="margin-top:12px" id="back-shipping">Back to Shipping</button>
+        </section>
+      </div>
+    </div>
+
+    <div class="success hidden" id="success">
+      <div class="check"><svg class="i" viewBox="0 0 24 24" style="width:40px;height:40px"><path d="m5 12.5 4.5 4.5L19 7"/></svg></div>
+      <h2>Thank you for your order!</h2>
+      <p style="color:var(--gray);margin:8px 0 24px">This is a demo order. No payment was taken.</p>
+      <a href="index.html" class="btn btn-red">Back to Home</a>
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById("to-shipping").innerHTML = `Continue to Shipping ${icon("arrow")}`;
+    document.querySelector("#step-shipping button[type=submit]").innerHTML = `Continue to Payment ${icon("arrow")}`;
+
+    const STEPS = ["cart", "shipping", "payment"];
+    let shippingInfo = JSON.parse(sessionStorage.getItem("sakart-ship") || "null");
+
+    function renderSummary() {
+      const lines = Cart.lines();
+      const box = document.getElementById("lines");
+      if (!lines.length) {
+        box.innerHTML = `<p class="empty">Your cart is empty.<br><br><a class="btn btn-red" href="index.html#products">Shop Now</a></p>`;
+      } else {
+        box.innerHTML = lines.map(({ product: p, qty }) => `
+          <div class="line-item">
+            <img src="${p.image}" alt="">
+            <div>
+              <h4>${p.name}</h4>
+              <div class="meta">
+                <button data-q="${p.id}" data-d="-1" aria-label="Decrease">−</button>
+                Qty: ${qty}
+                <button data-q="${p.id}" data-d="1" aria-label="Increase">+</button>
+              </div>
+              <button class="rm" data-q="${p.id}" data-d="-999">Remove</button>
+            </div>
+            <div class="lp">${money(p.price * qty)}</div>
+          </div>`).join("");
+      }
+      const sub = Cart.subtotal();
+      const ship = lines.length ? SHIPPING.price : 0;
+      document.getElementById("subtotal").textContent = money(sub);
+      document.getElementById("ship-name").textContent = SHIPPING.name;
+      document.getElementById("shipping").textContent = money(ship);
+      document.getElementById("total").textContent = money(sub + ship);
+      document.getElementById("to-shipping").classList.toggle("hidden", !lines.length);
+    }
+
+    document.getElementById("lines").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-q]");
+      if (!b) return;
+      const row = Cart.get().find((i) => i.id === b.dataset.q);
+      Cart.setQty(b.dataset.q, row.qty + Number(b.dataset.d));
+      renderSummary();
+      if (!Cart.count()) go("cart");
+    });
+
+    function go(step) {
+      if (step !== "cart" && !Cart.count()) step = "cart";
+      if (step === "payment" && !shippingInfo) step = "shipping";
+      const idx = STEPS.indexOf(step);
+      STEPS.forEach((s, i) => {
+        document.getElementById("step-" + s).classList.toggle("hidden", s !== step);
+        const el = document.querySelector(`.step[data-step=${s}]`);
+        el.classList.toggle("on", i === idx);
+        el.classList.toggle("done", i < idx);
+      });
+      document.getElementById("bar").style.width = `calc((100% - 80px) * ${idx / 2})`;
+      if (step === "shipping" && shippingInfo) {
+        const f = document.getElementById("step-shipping");
+        Object.entries(shippingInfo).forEach(([k, v]) => f.elements[k] && (f.elements[k].value = v));
+      }
+      if (step === "payment") {
+        const s = shippingInfo;
+        document.getElementById("ship-to").innerHTML =
+          `<strong>Ship to:</strong> ${esc(s.name)}, ${esc(s.address)}, ${esc(s.city)}, ${esc(s.state)} ${esc(s.zip)}`;
+      }
+      if (location.hash.slice(1) !== step) history.replaceState(null, "", "#" + step);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    document.getElementById("to-shipping").onclick = (e) => { e.preventDefault(); go("shipping"); };
+    document.getElementById("step-shipping").addEventListener("submit", (e) => {
+      e.preventDefault();
+      shippingInfo = Object.fromEntries(new FormData(e.target));
+      sessionStorage.setItem("sakart-ship", JSON.stringify(shippingInfo));
+      go("payment");
+    });
+    document.getElementById("back-shipping").onclick = () => go("shipping");
+    document.getElementById("place").onclick = () => {
+      Cart.clear();
+      sessionStorage.removeItem("sakart-ship");
+      document.querySelector(".checkout").classList.add("hidden");
+      document.getElementById("steps").classList.add("hidden");
+      document.getElementById("success").classList.remove("hidden");
+    };
+    document.querySelectorAll(".step").forEach((s) => (s.style.cursor = "pointer"));
+    document.getElementById("steps").addEventListener("click", (e) => {
+      const s = e.target.closest(".step");
+      if (s) go(s.dataset.step);
+    });
+
+    renderSummary();
+    go(location.hash.slice(1) || "cart");
+  </script>
+</body>
+</html>
