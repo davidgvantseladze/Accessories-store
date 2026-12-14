@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#110c0a">
+  <title>Favorites — Sakart.co</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="favorites">
+  <main class="container section" style="min-height:60vh">
+    <h1 class="section-title" data-ornament>Favorites</h1>
+    <div class="products" id="fav-grid"></div>
+    <p class="empty hidden" id="fav-empty">You haven't saved any favorites yet.<br>Tap the ♥ on a product to save it here.<br><br>
+      <a class="btn btn-red" href="index.html#categories">Shop Collection</a></p>
+  </main>
+  <script src="js/main.js"></script>
+  <script>
+    function renderFavs() {
+      const list = PRODUCTS.filter((p) => Favs.has(p.id));
+      document.getElementById("fav-grid").innerHTML = list.map(productCard).join("");
+      document.getElementById("fav-empty").classList.toggle("hidden", list.length > 0);
+    }
+    document.addEventListener("favs-changed", renderFavs);
+    renderFavs();
+  </script>
+</body>
+</html>

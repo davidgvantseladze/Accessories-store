@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#110c0a">
   <title>Checkout — Sakart.co</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="cart">
@@ -50,14 +51,12 @@
               <label class="field"><span>Full Name</span><input name="name" required autocomplete="name"></label>
               <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
               <label class="field"><span>Address</span><input name="address" required autocomplete="street-address"></label>
-              <div class="row2">
+              <div class="row3">
                 <label class="field"><span>City</span><input name="city" required autocomplete="address-level2"></label>
-                <label class="field"><span>State</span><input name="state" required autocomplete="address-level1"></label>
+                <label class="field"><span>State</span><select name="state" required autocomplete="address-level1"><option value="">—</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select></label>
+                <label class="field"><span>ZIP Code</span><input name="zip" required pattern="[0-9]{5}(-[0-9]{4})?" inputmode="numeric" autocomplete="postal-code"></label>
               </div>
-              <div class="row2">
-                <label class="field"><span>ZIP Code</span><input name="zip" required pattern="[0-9]{5}(-[0-9]{4})?" autocomplete="postal-code"></label>
-                <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
-              </div>
+              <label class="field"><span>Phone (optional)</span><input name="phone" type="tel" autocomplete="tel"></label>
             </div>
           </section>
           <button class="btn btn-red btn-block" style="margin-top:18px" type="submit">Continue to Payment</button>

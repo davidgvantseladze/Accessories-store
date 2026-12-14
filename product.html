@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#110c0a">
   <title>Product — Sakart.co</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="keychains">
@@ -28,16 +29,16 @@
       <div>
         <div class="gallery">
           <img src="${p.image}" alt="${p.name}" id="main-img">
-          <a class="zoom" href="${p.image}" target="_blank" aria-label="Zoom image">${icon("zoom")}</a>
+          ${favButton(p.id)}
         </div>
-        <div class="dots"><span class="on"></span><span></span><span></span></div>
+        <div class="dots"><span class="on"></span><span></span><span></span><span></span></div>
       </div>
       <div>
         <h1>${p.name}</h1>
         <div class="stars">${"★".repeat(p.rating)}<small>(${p.reviews} reviews)</small></div>
         <div class="price-lg">${money(p.price)}</div>
         <p class="desc">${p.description}</p>
-        <div class="perks">${p.perks.map(([ic, label]) => `<div>${icon(ic)}${label.replace(" ", "<br>")}</div>`).join("")}</div>
+        <div class="perks">${p.perks.map(([ic, label]) => `<div>${icon(ic)}${label.split("|").join("<br>")}</div>`).join("")}</div>
         <div class="buy-row">
           <div class="qty">
             <button id="minus" aria-label="Decrease quantity">−</button>
@@ -46,7 +47,7 @@
           </div>
           <button class="btn btn-red" id="add">${icon("cart")} Add to Cart</button>
         </div>
-        <button class="btn btn-black btn-block" id="buy">Buy Now</button>
+        <button class="btn btn-light btn-block" id="buy">Buy Now</button>
         <p class="ship-note">${icon("truck")} Ships within 1–2 business days</p>
       </div>`;
 

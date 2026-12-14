@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sakart.co — Take Georgia With You</title>
-  <meta name="description" content="Georgian-inspired keychains and car air fresheners. Fast US shipping.">
+  <meta name="theme-color" content="#110c0a">
+  <title>Sakart.co — Authentic Georgian Souvenirs</title>
+  <meta name="description" content="Authentic Georgian souvenirs: keychains, car air fresheners and magnets. Fast US shipping.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
@@ -15,34 +16,36 @@
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <p class="eyebrow">Georgian-inspired accessories</p>
-      <h1 data-underline>Take Georgia<br>With You</h1>
-      <p>Premium keychains and car air fresheners for your car, every day.</p>
-      <a href="#products" class="btn btn-red">Shop Now <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <div class="hero-features">
-        <div data-icon="diamond">Premium<br>Quality</div>
-        <div data-icon="truck">Fast<br>US Shipping</div>
-        <div data-icon="shield">Secure<br>Checkout</div>
-      </div>
+      <h1>Authentic<br>Georgian Souvenirs</h1>
+      <span class="rule"></span>
+      <p>Carry a Piece of Georgia With You</p>
+      <a href="#categories" class="btn btn-red">Shop Collection <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </section>
 
-  <!-- Feature row shown only on phones -->
-  <div class="mobile-features">
+  <div class="features">
     <div data-icon="truck">Fast<br>Shipping</div>
     <div data-icon="shield">Secure<br>Checkout</div>
     <div data-icon="star">Premium<br>Quality</div>
+    <div data-icon="gift">Great<br>Gift Idea</div>
   </div>
 
-  <!-- Products -->
-  <section class="section" id="products">
+  <!-- Categories -->
+  <section class="section" id="categories">
     <div class="container">
-      <h2 class="section-title" data-underline>Our Products</h2>
+      <h2 class="section-title" data-ornament>Shop by Category</h2>
+      <div class="categories" id="category-grid"></div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section" id="products" style="padding-top:0">
+    <div class="container">
+      <h2 class="section-title" data-ornament>Our Products</h2>
       <div class="products" id="product-grid"></div>
     </div>
   </section>
 
-  <!-- Features strip -->
   <section class="strip">
     <div class="container">
       <div class="f" data-icon="flag-ge">Authentic<br>Georgian Design</div>
@@ -58,32 +61,33 @@
   <section class="section" id="about">
     <div class="container about">
       <div>
-        <h2 class="section-title" style="text-align:left" data-underline>About Sakart.co</h2>
-        <p><strong>Sakartvelo</strong> is what Georgians call their home. We make small, everyday things that keep it close: a keychain in your pocket, a map of Georgia hanging in your car.</p>
+        <h2 class="section-title" data-ornament>About Sakart.co</h2>
+        <p><strong>Sakartvelo</strong> is what Georgians call their home. We make small, everyday things that keep it close: a keychain in your pocket, a map of Georgia hanging in your car, a magnet on your fridge.</p>
         <p>Every piece is designed with the Georgian flag and the shape of the country, made from durable materials, and shipped fast across the US.</p>
-        <a href="#products" class="btn btn-black">Browse products</a>
+        <a href="#categories" class="btn btn-outline">Browse the collection</a>
       </div>
-      <img src="images/air-freshener.jpg" alt="Georgia map car air freshener hanging from a rear-view mirror" loading="lazy">
+      <img src="images/keychain-dark.jpg" alt="Georgia map keychain on a dark wooden table" loading="lazy">
     </div>
   </section>
 
   <!-- Contact -->
-  <section class="section" id="contact" style="background:var(--soft)">
+  <section class="section" id="contact">
     <div class="container">
-      <h2 class="section-title" data-underline>Contact Us</h2>
+      <h2 class="section-title" data-ornament>Contact Us</h2>
       <form class="contact-box" id="contact-form">
         <div class="row2">
           <label class="field"><span>Name</span><input required name="name"></label>
           <label class="field"><span>Email</span><input required type="email" name="email"></label>
         </div>
         <label class="field"><span>Message</span><input required name="message"></label>
-        <button class="btn btn-red btn-block" type="submit">Send message</button>
+        <button class="btn btn-red btn-block" type="submit">Send Message</button>
       </form>
     </div>
   </section>
 
   <script src="js/main.js"></script>
   <script>
+    document.getElementById("category-grid").innerHTML = CATEGORIES.map(categoryCard).join("");
     document.getElementById("product-grid").innerHTML = PRODUCTS.map(productCard).join("");
     document.getElementById("contact-form").addEventListener("submit", (e) => {
       e.preventDefault();

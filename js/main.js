@@ -6,14 +6,13 @@ const PRODUCTS = [
     name: "Georgia Map Keychain",
     short: "Keychains",
     price: 12.99,
-    image: "images/keychain.jpg",
-    contain: true,
+    image: "images/keychain-dark.jpg",
     tag: "Bestseller",
     rating: 5,
     reviews: 128,
     category: "keychains",
-    description: "Premium metal keychain with a detailed Georgian flag design. Durable, stylish and perfect as a gift.",
-    perks: [["layers", "Metal Build"], ["shield", "Long Lasting"], ["gift", "Gift Ready"]],
+    description: "Premium metal keychain with the Georgian flag design. A stylish and lasting souvenir from Georgia.",
+    perks: [["layers", "Metal|Build"], ["diamond", "Durable|& Long-Lasting"], ["gift", "Gift|Ready"]],
   },
   {
     id: "air-freshener",
@@ -26,8 +25,16 @@ const PRODUCTS = [
     reviews: 94,
     category: "car-accessories",
     description: "Hang a piece of Georgia from your mirror. A Georgian-flag map air freshener with a long-lasting fresh scent.",
-    perks: [["leaf", "Long Lasting Scent"], ["flag", "Authentic Design"], ["gift", "Gift Ready"]],
+    perks: [["leaf", "Long-Lasting|Scent"], ["flag", "Authentic|Design"], ["gift", "Gift|Ready"]],
   },
+];
+
+/* Categories shown under "Shop by Category". `product` links to a product page;
+   leave it out to show the card as "Coming soon". */
+const CATEGORIES = [
+  { name: "Keychains", image: "images/keychain-dark.jpg", product: "keychain" },
+  { name: "Car Air<br>Fresheners", image: "images/air-freshener.jpg", product: "air-freshener" },
+  { name: "Magnets", image: "images/magnet.jpg" },
 ];
 
 const SHIPPING = { name: "USPS Ground Advantage", price: 4.99 };
@@ -55,13 +62,17 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   flag: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14M3 12h18"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  heart: '<path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.6-8 10.6z"/>',
 };
+
+/* Georgian (bolnur-katskhuri style) cross used in the logo and ornaments */
+const CROSS = `<svg class="cross" viewBox="0 0 40 40" aria-hidden="true"><path fill="#c4141c" d="M17 2h6l-.6 6.5c0 2.6 1.2 4 3.6 4.6L32 12.4V17h6v6h-6v4.6l-6-.7c-2.4.6-3.6 2-3.6 4.6L23 38h-6l.6-6.5c0-2.6-1.2-4-3.6-4.6L8 27.6V23H2v-6h6v-4.6l6 .7c2.4-.6 3.6-2 3.6-4.6z"/></svg>`;
 const icon = (name, cls = "i") =>
   `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 
 const FLAG_ICON = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="7" width="36" height="26" rx="3" fill="#fff" stroke="#d90f16" stroke-width="2"/><path d="M17.5 7h5v26h-5z M2 17.5h36v5H2z" fill="#d90f16"/><path d="M9 10.5v6M6 13.5h6M31 10.5v6M28 13.5h6M9 23.5v6M6 26.5h6M31 23.5v6M28 26.5h6" stroke="#d90f16" stroke-width="2"/></svg>`;
 
-const UNDERLINE = `<svg class="underline" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11C80 4 200 2 296 5"/></svg>`;
+const ORNAMENT = `<div class="ornament" aria-hidden="true">${CROSS}</div>`;
 
 const money = (n) => "$" + n.toFixed(2);
 const findProduct = (id) => PRODUCTS.find((p) => p.id === id);
@@ -99,6 +110,25 @@ const Cart = {
   subtotal() { return this.lines().reduce((s, l) => s + l.product.price * l.qty, 0); },
 };
 
+/* ---------- Favorites (also saved in the browser) ---------- */
+const Favs = {
+  key: "sakart-favs",
+  get() {
+    try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch { return []; }
+  },
+  has(id) { return this.get().includes(id); },
+  toggle(id) {
+    const list = this.get();
+    const on = !list.includes(id);
+    localStorage.setItem(this.key, JSON.stringify(on ? [...list, id] : list.filter((x) => x !== id)));
+    document.querySelectorAll(`[data-fav="${id}"]`).forEach((b) => b.classList.toggle("on", on));
+    toast(on ? "Added to favorites" : "Removed from favorites");
+    document.dispatchEvent(new CustomEvent("favs-changed"));
+  },
+};
+const favButton = (id) =>
+  `<button class="fav ${Favs.has(id) ? "on" : ""}" data-fav="${id}" aria-label="Add to favorites">${icon("heart")}</button>`;
+
 function updateBadges() {
   const n = Cart.count();
   document.querySelectorAll("[data-cart-count]").forEach((el) => {
@@ -121,15 +151,15 @@ function toast(msg) {
 
 /* ---------- Shared header / footer / mobile tab bar ---------- */
 const LOGO = `<a href="index.html" class="logo" aria-label="Sakart.co home">
-  <svg viewBox="0 0 70 22" aria-hidden="true"><path d="M2 21 22 5l6 5 8-8 12 10 4-3 16 12" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M30 8l6-6 6 5-4-1-2 3-3-2z" fill="#fff"/></svg>
-  <span><b>S</b>akart.co</span></a>`;
+  ${CROSS}<span class="name">Sakart.co</span><span class="sub">Georgian Souvenirs</span></a>`;
 
 function renderChrome() {
   const page = document.body.dataset.page || "";
   const navLinks = [
     ["home", "index.html", "Home"],
-    ["car", "index.html#products", "Car Accessories"],
     ["keychains", "product.html?id=keychain", "Keychains"],
+    ["car", "product.html?id=air-freshener", "Car Accessories"],
+    ["favorites", "favorites.html", "Favorites"],
     ["about", "index.html#about", "About"],
     ["contact", "index.html#contact", "Contact"],
   ];
@@ -184,15 +214,14 @@ function renderChrome() {
   const tabs = [
     ["home", "index.html", "home", "Home"],
     ["shop", "index.html#products", "grid", "Shop"],
-    ["cart", "cart.html", "cart", "Cart"],
+    ["favorites", "favorites.html", "heart", "Favorites"],
     ["account", "#", "user", "Account"],
   ];
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar";
   tabbar.innerHTML = tabs
     .map(([k, href, ic, label]) =>
-      `<a href="${href}" class="${k === page || (k === "cart" && page === "checkout") ? "active" : ""}">${icon(ic)}${
-        k === "cart" ? '<span class="badge" data-cart-count>0</span>' : ""}${label}</a>`)
+      `<a href="${href}" class="${k === page ? "active" : ""}">${icon(ic)}${label}</a>`)
     .join("");
   document.body.appendChild(tabbar);
 
@@ -203,9 +232,10 @@ function renderChrome() {
 function productCard(p) {
   return `<article class="card">
     <a href="product.html?id=${p.id}" class="card-img">
-      <img src="${p.image}" alt="${p.name}" class="${p.contain ? "contain" : ""}" loading="lazy">
+      <img src="${p.image}" alt="${p.name}" loading="lazy">
       ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
     </a>
+    ${favButton(p.id)}
     <div class="card-body">
       <div><h3><a href="product.html?id=${p.id}">${p.name}</a></h3><div class="price">${money(p.price)}</div></div>
       <button class="cart-mini" data-add="${p.id}" aria-label="Add ${p.name} to cart">${icon("cart")}</button>
@@ -215,12 +245,21 @@ function productCard(p) {
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-add]");
   if (btn) Cart.add(btn.dataset.add);
+  const fav = e.target.closest("[data-fav]");
+  if (fav) { e.preventDefault(); Favs.toggle(fav.dataset.fav); }
 });
+
+function categoryCard(c) {
+  const inner = `<img src="${c.image}" alt="" loading="lazy"><span>${c.name}</span>${c.product ? "" : '<em class="soon">Coming soon</em>'}`;
+  return c.product
+    ? `<a class="cat" href="product.html?id=${c.product}">${inner}</a>`
+    : `<div class="cat">${inner}</div>`;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   renderChrome();
   document.querySelectorAll("[data-icon]").forEach((el) => {
     el.insertAdjacentHTML("afterbegin", el.dataset.icon === "flag-ge" ? FLAG_ICON : icon(el.dataset.icon));
   });
-  document.querySelectorAll("[data-underline]").forEach((el) => el.insertAdjacentHTML("afterend", UNDERLINE));
+  document.querySelectorAll("[data-ornament]").forEach((el) => el.insertAdjacentHTML("afterend", ORNAMENT));
 });
